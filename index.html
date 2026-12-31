@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>OpenGMK · GMK67</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f3ef;color:#192522;font:16px/1.48 'Segoe UI',sans-serif}main{max-width:1180px;padding:24px;margin:auto}header,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}header{border-bottom:1px solid #d5dad5;padding-bottom:18px}b{font-weight:650}small,.hint{color:#50635e}h1{font-size:32px;letter-spacing:-.9px;margin:20px 0 2px}h2{font-size:19px;margin:0}p{margin:6px 0 13px}.brand{font-weight:750;font-size:21px;letter-spacing:1px}.brand span{color:#007361}button,select{cursor:pointer;font:600 15px 'Segoe UI',sans-serif;padding:10px 15px;background:white;border:1px solid #c9d2cd;border-radius:9px;color:inherit}button:hover:not(:disabled){border-color:#008573;color:#00715f}button:disabled{opacity:.52;cursor:default}.primary,.primary:hover:not(:disabled){background:#006c5b;color:white;border-color:#006c5b}.primary:hover:not(:disabled){background:#005748}.scroll{overflow:auto;margin:18px 0}.board{min-width:780px;padding:1.55%;border-radius:19px;background:#1f2c2e;box-shadow:inset 0 -5px #111c1f}.row{display:flex;width:100%;aspect-ratio:16/1}.key{flex:var(--w) 0 0;min-width:0;margin:3px;padding:0;border:0;border-radius:8px;color:#21302f;background:#f6f7f1;box-shadow:inset 0 -4px #bec5c1;font-size:clamp(12px,1.18vw,16px)}.key.mod{background:#bdcecf;box-shadow:inset 0 -4px #90a5a7}.key.changed{background:#ffcf80;box-shadow:inset 0 -4px #db9959}.key.sel,.key:hover:not(:disabled){background:#70f0cb;color:#16332d;box-shadow:inset 0 -4px #34b69b}.key:disabled{opacity:.75}#signals p{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #80808050}#signals b{font-variant-numeric:tabular-nums}button.knob{background:none;border:none;padding:0;min-width:0;flex:1;margin:4px;display:grid;place-items:center}.knob i{height:92%;aspect-ratio:1;border:3px solid #b1c2c2;border-radius:50%;background:linear-gradient(#abc0bc,#abc0bc) center 12%/3px 25% no-repeat,#465b5c}
+section{padding:21px;background:white;border-radius:15px;margin:14px 0;border:1px solid #dce2dd}.left{justify-content:flex-start}.palette{display:flex;gap:6px;flex-wrap:wrap;padding-top:14px}.palette button{min-width:47px;background:#f4f6f4}.palette button.active{background:#c9f8e9;border-color:#008573}.tag{border-radius:8px;padding:6px 10px;background:#deeee8;font-size:14px}.notice{background:#fff4db;color:#624317;padding:11px 15px;border-radius:9px;font-size:15px;margin-top:14px}#changes{white-space:pre-wrap;overflow-wrap:anywhere}dialog{border:none;border-radius:18px;padding:25px;max-width:min(515px,95vw);color:inherit}dialog::backdrop{background:#172426aa}label{display:block;margin:16px 0}input{accent-color:#006c5b}#status{font-size:15px;overflow-wrap:anywhere}details{margin-top:17px}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere}#tester{border:2px dashed #91a6a1;padding:15px;border-radius:10px;margin-top:12px}#tester:focus{border-color:green}button:focus-visible{outline:3px solid #de7a17} @media(max-width:700px){main{padding:12px}section{padding:13px}.key{margin:2px}}
+#memory{margin:14px 0 0;background:#e3eae6;border-radius:12px;padding:12px 16px}
+#origin{display:block;font-weight:650}#detail{font-size:14px}#memory .bar{gap:7px}
+#memory button{font-size:14px;padding:8px 11px}#memory.warn{background:#fff1d2}
+#pad{background:#e2f5ee;padding:23px;border:2px solid #006c5b;border-radius:10px;text-align:center;font-size:23px;margin:12px 0;font-weight:650}
+#pad:focus{outline:3px solid #95d7cc}#preview{font-weight:600;white-space:pre-wrap}
+[hidden]{display:none!important}.key.changed.sel{box-shadow:inset 0 -5px #df9325}
+#track{min-height:44px;background:#111418;padding:9px;border-radius:10px}#track button{color:var(--hi)}#bound button{overflow-wrap:anywhere;white-space:normal}#summary{max-height:30vh;overflow:auto;white-space:pre-wrap}#bound,#track{gap:6px;margin-top:12px}#lightState{color:var(--hi)}#macros{margin:14px 0}.field{flex-wrap:wrap}</style>
+<style>
+:root{color-scheme:dark;--hi:#a6f2c6;--bd:#34383f;--sub:#adb3bd}
+body{background:#121417;color:#f0f3f5}main{max-width:1188px}header{border-color:var(--bd);padding:0 0 17px}.brand{letter-spacing:-.7px;font-size:23px}.brand span{color:var(--hi)}.brand small{font-size:13px;font-weight:500;letter-spacing:.5px}
+small,.hint,#detail{color:var(--sub)}.hint,#detail,#status{font-size:14px}.hint{margin:10px 0}.tag{background:#242a30;color:#c5cbd3}.tag.online{color:var(--hi);background:#194330}button,select{background:#282c32;border-color:#40454d;color:#eef1f7;font-size:14px;font-weight:550;padding:9px 13px}button:hover:not(:disabled),button.on,.palette button.active{background:#294439;border-color:#75c69d;color:var(--hi)}button.primary,button.primary:hover:not(:disabled){background:var(--hi);color:#14271e;border:1px solid #93d9b2}button:disabled{opacity:.55}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:17px 0}nav button{background:transparent;color:var(--sub);border-color:transparent;font-size:16px}
+#memory,section,dialog{background:#1b1e23;border:1px solid var(--bd);color:inherit}#memory{margin:0 0 8px}#memory.warn,.notice{background:#342c20;color:#ffdb9c}#memory.warn #detail{color:#ffdb9c}#memory button{font-size:13px}section{padding:17px 20px;margin:13px 0}h2{font-size:18px}
+.board{background:linear-gradient(145deg,#454953,#33373d);box-shadow:inset 0 1px #636875,inset 0 -6px #272a2e;padding:1.55% 1.65% 2%}
+.key,.key.mod{background:linear-gradient(#2c3037,#22252a);color:#f3f4f8;border:1px solid #15171c;box-shadow:0 2px 3px #090b0e88,inset 0 1px #ffffff18,inset 0 -4px #15181c;font-size:clamp(12px,1.14vw,15px);white-space:pre-line;overflow-wrap:anywhere;line-height:1.12;padding:0 2px 3px;position:relative}
+.key.mod{background:#454b54;box-shadow:0 2px 3px #090b0e66,inset 0 1px #ffffff22,inset 0 -4px #2c3038}
+.key.changed{background:#4b3b27;color:#ffda90;box-shadow:inset 0 -4px #362a1b}.key.sel,.key:hover:not(:disabled){background:var(--hi);box-shadow:inset 0 -4px #69ac88;color:#14352c}
+.key.sel.changed{box-shadow:inset 0 -4px #fbb758}.key.chord{font-size:11px;line-height:1.08}.key small{font-size:11px;color:inherit;opacity:.72;padding-left:4px}
+.knob i{box-shadow:0 4px 8px #0008,inset 0 0 0 4px #2d3138;background:linear-gradient(#ebf3ee,#ebf3ee) center 12%/3px 20% no-repeat,conic-gradient(#414449,#6b6e74,#2b3038,#60666b,#414449);border-color:#9c9fa5}
+.palette button{background:#292c32}.palette{gap:7px}.palette button:hover{background:#254634}
+#mods{display:flex;gap:7px;align-items:center;margin-top:12px;flex-wrap:wrap}#mods button{padding:6px 12px}
+#mods small{font-size:13px}#pad,#tester,#captureBox{background:#162e24;color:var(--hi);border:1px solid #38644e;border-radius:12px;padding:17px;outline-offset:3px}
+#tester,#captureBox{font-size:18px;text-align:center;cursor:pointer;margin:12px 0}
+#tester:focus,#captureBox:focus{outline:2px solid var(--hi)}
+#colors{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+#colors button{width:28px;height:28px;border-radius:50%;border:2px solid #ffffff36;padding:0}
+input[type=color]{height:38px;width:62px;background:none;border:0;cursor:pointer}
+.field{display:flex;gap:10px;align-items:center;margin:10px 0;color:#dfe3eb}
+.field input{min-width:80px;flex:1;accent-color:var(--hi)}.field output{width:30px;text-align:right}
+.lightgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 32px}
+#brush{margin:10px 0}#effects{min-width:235px;max-width:100%}
+#board.rgb .key{opacity:1;color:#fafafa;background:#23252b;box-shadow:inset 0 -3px var(--lit),inset 0 0 18px color-mix(in srgb,var(--lit) 35%,transparent),0 0 7px color-mix(in srgb,var(--lit) 60%,transparent);text-shadow:0 0 7px var(--lit)}
+#board.rgb .key:hover{outline:2px solid var(--lit)}#board.testing .key.pressed{background:#a6f2c6;color:#10271c}#board.testing .key.seen{box-shadow:inset 0 -4px #a6f2c6}#board.testing .key{opacity:1}
+#log{max-height:225px;overflow:auto}#changes{font-size:15px;color:#ffda90;margin-bottom:0}
+#actions{padding-top:10px}#maintext{font-size:15px}#lightNote{color:#ffda90}
+#status{margin-top:0}#theme{white-space:nowrap}dialog::backdrop{background:#000b}
+@media(max-width:760px){.lightgrid{grid-template-columns:1fr}.bar{gap:8px}#memory{gap:14px}nav button{padding:8px}.key small{font-size:9px}#board{min-width:820px}.brand{font-size:21px}}
+.key.nativeFn{position:relative}.key.nativeFn:after{content:'';position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;background:#76e3ef;box-shadow:0 0 0 1px #162531}.key.nativeFn.changed:after{background:#ff8259}#fnStock,#fnRisk{white-space:pre-line;color:#76e3ef}#fnRisk{color:#ffa383}</style><main><header><div class="brand"><span>◆</span> OpenGMK &nbsp; <small>GMK67 / REV 01 · 0.11 β</small></div><div class="bar"><span id="usb" class="tag">Без подключения</span><button id="connect">Подключить USB</button></div></header>
+<div class="bar"><nav><button data-tab="layout" class="on">Раскладка</button><button data-tab="fn">Fn</button><button data-tab="lights">Подсветка</button><button data-tab="macros">Макросы</button><button data-tab="tester">Тестер</button></nav><div class="bar"><button id="legends" title="Обозначения на схеме">EN + RU</button><button id="load">Открыть профиль</button><input id="file" type="file" accept=".json" hidden><button id="save">Скачать JSON</button></div></div>
+<div class="bar" id="memory"><span id="lightState" hidden></span><div><span id="origin"></span><span id="detail"></span></div><div class="bar"><button id="back" hidden>К последней записи</button><button id="profiles">Профили</button><button id="checkDial">Проверить колесо</button><button id="scan">Проверить стрелки</button><button id="portable" title="Скачать редактор со встроенным проектом">HTML с раскладкой ↓</button></div></div>
+<p id="maintext" class="hint">Выбери клавишу и назначь действие ниже. Изменения выделены оранжевым. USB-подключение само по себе не считывает раскладку.</p>
+<div class="scroll"><div class="board" id="board"></div></div>
+<section id="fnBox" hidden><div class="bar"><h2 id="fnTitle"></h2><button id="fnClear">Убрать назначение</button><button id="fnWrite" class="primary" disabled>Записать Fn…</button></div>
+<div class="bar"><label>Справочник Fn <select id="fnOS"><option>Win</option><option>Mac</option></select></label><small>Выбери положение переключателя на корпусе. Это меняет только подсказки.</small></div>
+<p id="fnStock"></p><p class="hint">Голубая точка — функция из инструкции, оранжевая — возможный конфликт. Без точки — сочетание не описано. Устройство может отдавать приоритет встроенным функциям.</p>
+<div id="fnChoices" class="bar left" style="gap:6px"></div><p id="fnList"></p></section>
+<dialog id="fnDialog"><h2>Заменить весь слой Fn?</h2><p id="fnSummary" style="max-height:28vh;overflow:auto"></p><p>Экспериментальная запись для GM068-RGB-BT+2.4G-HFD REV 01. На плате ещё не проверена. Старые назначения Fn вне проекта могут быть потеряны. Чтения и автоматического восстановления нет.</p><label><span id="fnRisk"></span></label><label id="fnExtra" hidden><input type="checkbox" id="fnAware"> Учитываю возможные конфликты со штатными функциями.</label><label><input id="fnAccept" type="checkbox"> Разрешаю заменить слой Fn.</label><div class="bar"><button id="fnCancel">Отмена</button><button id="fnYes" disabled class="primary">Записать Fn</button></div></dialog><section id="rgbBox" hidden>
+<div class="bar"><h2>Подсветка RGB</h2><select id="effects" aria-label="Режим подсветки"></select><button id="lightWrite" class="primary" disabled>Записать подсветку…</button></div>
+<div class="lightgrid"><div>
+<div class="field"><input type="color" id="color" aria-label="Цвет подсветки"><b id="hex"></b><button id="fill" hidden>Залить все</button><button id="dark" hidden>Чёрный</button></div>
+<div id="colors"></div>
+<div class="bar left" id="brush"><button id="multi">Разноцветная</button><select id="direction" aria-label="Направление"><option value="0">По умолчанию</option><option value="1">Направление 1</option><option value="2">Направление 2</option></select></div>
+</div><div>
+<label class="field">Яркость <input id="bright" min="1" max="16" type="range"><output id="br"></output></label>
+<label class="field">Скорость <input id="speed" min="1" max="16" type="range"><output id="sp"></output></label>
+</div></div>
+<div class="bar"><span class="hint" id="previewNote"></span><button id="pauseRGB" hidden></button></div><p class="hint" id="paintHint"></p>
+<div class="notice">Экспериментальная функция. Быстрая смена цветов на схеме не отправляет команды. Запись подсветки выполняется отдельно от раскладки.</div>
+</section>
+<section id="macros" hidden>
+<div class="bar"><h2 id="macroTitle">Последовательность</h2><button id="recordMacro">● Записать нажатия</button><button id="drop">Убрать назначение</button></div>
+<p class="hint">Выбери позицию на клавиатуре и собери последовательность. Каждый шаг — одно нажатие с отпусканием. Новая позиция откроет её сохранённые шаги.</p>
+<dialog id="recBox"><h2 id="recStatus"></h2><p>Нажимай клавиши по одной, без модификаторов. Esc останавливает запись. Не вводи пароли.</p><div tabindex="0" id="captureLive" style="color:#ff997e;padding:10px">● Идёт запись</div><p id="recTrack" style="overflow-wrap:anywhere;min-height:44px"></p><p class="hint">Нажатие длится 30 мс. Паузы между нажатиями ограничены диапазоном 20–1000 мс. Перенос заменит шаги в редакторе.</p><div class="bar"><button id="discardRec">Отмена</button><button id="restartRec">Сначала</button><button id="finishRec">Стоп</button><button id="useRec" class="primary">Перенести шаги</button></div></dialog><div class="bar left" id="track"></div><p id="trackInfo"></p>
+<div class="bar"><select id="macroGroup" aria-label="Группа шагов"></select><label class="field">Пауза <input type="range" min="20" max="1000" step="10" id="delay"><b id="delayValue"></b></label><div class="bar"><button id="pop">Назад</button><button id="bind" class="primary">Назначить в проекте</button></div></div>
+<div class="palette" id="macroKeys"></div>
+<p id="macroState" style="margin-top:20px"></p><div id="bound" class="bar left"></div>
+<div class="notice">Экспериментально. Для переноса на плату перейди в «Раскладку». При записи проекта с макросами будут заменены и библиотека макросов, и весь основной слой. Не вводи пароли или иные секреты. Шаги хранятся в проекте открытым текстом.</div>
+</section><section id="testBox" hidden><div class="bar"><h2>Проверка клавиш</h2><div class="bar"><button id="wipe">Сбросить отметки</button><button id="walkStart">Сверить раскладку</button><button id="take">Определить назначение</button></div></div>
+<p class="hint">Щёлкни по полю ниже. Подсветка показывает полученный код, а не физическую позицию. Esc завершает тест. Системные сочетания могут перехватываться компьютером.</p>
+<div id="tester" tabindex="0">Нажми здесь и проверь клавишу</div>
+<p id="count"></p>
+</section>
+<dialog id="dial"><h2>Проверка колеса</h2><p>Поверни на один шаг влево, затем вправо и нажми. Громкость системы может измениться. Повторное нажатие вернёт звук.</p>
+<div id="signals" aria-live="polite">
+<p>↶ Влево · Тише <b id="volDown"></b></p>
+<p>↷ Вправо · Громче <b id="volUp"></b></p>
+<p>◉ Нажатие · Выключить или вернуть звук <b id="volMute"></b></p></div>
+<p class="hint">Показаны все сигналы громкости, которые браузер получил в этом окне, включая другие клавиатуры. Если громкость меняется, а счётчик стоит на нуле, сигнал могла перехватить система. Переназначение колеса пока недоступно.</p>
+<div class="bar"><button id="dialReset">Сбросить счётчики</button><button class="primary" id="dialClose">Закрыть</button></div></dialog>
+<dialog id="library"><h2>Профили</h2><p>Профиль хранит раскладку, слой Fn, назначенные макросы и RGB. Открытие заменяет проект в редакторе. Запись на клавиатуру выполняется отдельно.</p>
+<div class="bar"><input id="pname" maxlength="32" placeholder="Например, Работа" aria-label="Название профиля" style="padding:10px;border-radius:8px"><button class="primary" id="padd">Сохранить копию</button></div>
+<p id="pstatus" role="status"></p><div id="plist" style="max-height:38vh;overflow:auto"></div>
+<p class="hint">Для переноса всех профилей на другой компьютер скачай «HTML с раскладкой».</p>
+<div class="bar"><button id="pundo">Вернуть предыдущий проект</button><button id="pclose">Закрыть</button></div></dialog>
+<dialog id="walk"><h2>Сверка по нажатиям</h2><p>Нажми указанную физическую клавишу и подтверди результат мышью. Системные клавиши, сочетания и макросы лучше пропустить. Fn исключена.</p>
+<h2 id="position"></h2><p id="observed" tabindex="0" style="padding:16px;background:#16191f;color:#a6f2c6;border-radius:9px"></p>
+<div class="bar"><button id="wprev">Назад</button><button id="wskip">Пропустить</button><button class="primary" id="wnext">Принять</button></div>
+<pre id="diff" style="white-space:pre-wrap;max-height:20vh;overflow:auto"></pre>
+<div class="bar"><button id="wcancel">Отмена</button><button id="wapply">На схему</button></div></dialog><dialog id="reader"><h2 id="readTitle"></h2><p>Нажми физическую клавишу один раз без Fn. Если браузер распознает её действие, можно перенести его на схему.</p><div tabindex="0" id="captureBox">Ожидание нажатия</div><p class="hint">Сочетания и макросы задавай вручную. Для системных клавиш результат зависит от ОС.</p><div class="bar"><button id="readCancel">Отмена</button><button id="readOK" class="primary" disabled>На схему</button></div></dialog>
+<dialog id="lightConfirm"><h2>Изменить подсветку GMK67?</h2><p id="lightSummary"></p><p>Текущая настройка освещения будет заменена. Обратного чтения нет. Используй только с GM068-RGB-BT+2.4G-HFD REV 01. Не отключай кабель до завершения.</p><div class="bar"><button id="lightNo">Отмена</button><button class="primary" id="lightYes">Записать подсветку</button></div></dialog><section id="editBox"><div class="bar"><h2 id="selected"></h2><div class="bar"><select id="group" aria-label="Группа клавиш"></select><button id="clear">Вернуть исходную</button></div></div><div id="mods"><div class="bar left" id="modButtons"></div><small id="modHelp"></small></div><div id="palette" class="palette"></div></section>
+<section id="actions"><div class="bar"><h2>Профиль для записи</h2><div class="bar"><button id="test">Пример · PgUp → Home</button><button id="reset">Очистить проект</button><button class="primary" id="apply" disabled>Записать в GMK67…</button></div></div>
+<p id="changes"></p><div class="notice">Экспериментальная запись заменяет весь основной слой. Сохрани свои назначения в фирменной программе до первого теста. JSON содержит только проект этой страницы.</div>
+</section><section><p id="status" role="status">Для подключения закрой фирменную программу, подключи GMK67 кабелем и выбери USB DEVICE в Chrome или Edge.</p>
+<details><summary>Журнал USB</summary><pre id="log">Нет операций</pre></details>
+<details><summary>Как перенести профиль</summary><p>Кнопка «HTML с раскладкой» сохраняет автономную копию редактора с текущим проектом. Возьми её на другой компьютер и открой в Chrome или Edge. После изменений скачай новую копию. Старый файл сам не обновляется.</p><p>Браузер запоминает проект для этого файла и отдельно хранит последнюю подтверждённую запись. В приватном окне, после очистки данных или при смене пути эти копии могут быть недоступны. После записи через другую программу или с другого ПК сверь назначения. Для нескольких клавиатур храни отдельные файлы.</p><p>Только для GM068-RGB-BT+2.4G-HFD REV 01. Для слоя Fn доступна отдельная экспериментальная запись. Сама клавиша Fn и энкодер не редактируются. Очистка проекта меняет только схему до отдельной записи. Сочетания, макросы и подсветка проверены на симуляторе. Для переноса из версии 0.2 импортируй её JSON. Всегда проверяй переключатель Win/Mac.</p></details></section>
+</main>
+<dialog id="confirm"><h2>Заменить основной слой?</h2><p id="summary"></p><p>Старые переназначения, которых нет в проекте, могут быть потеряны. Редактор не получает текущую карту с платы.</p><label><input id="accept" type="checkbox"> Это моя GMK67 REV 01. Старый профиль сохранён или не нужен. Разрешаю заменить основной слой.</label><div class="bar"><button id="cancel">Отмена</button><button id="write" class="primary" disabled>Записать слой</button></div></dialog>
+<dialog id="arrows"><h2>Проверка четырёх стрелок</h2><p>Нажимай по одной физической кнопке по подсказке. Ориентируйся на её место, даже если действие изменено. Отпускай клавишу после нажатия.</p>
+<div id="pad" tabindex="0" role="group"></div><p id="preview"></p><p id="guide"></p>
+<p class="hint">Изменятся только четыре позиции на схеме. Никаких команд записи в клавиатуру.</p>
+<div class="bar"><button id="stop">Закрыть</button><button id="again">Сначала</button><button class="primary" id="adopt">На схему</button></div></dialog>
+<script id="embedded" type="application/json">null</script>
+<script>
+'use strict';
+const template='<!doctype html>\n'+document.documentElement.outerHTML;
+const $=id=>document.getElementById(id),info=s=>$('status').textContent=s;
+const keys=[{"id":1,"code":41,"r":0,"w":1},{"id":20,"code":30,"r":0,"w":1},{"id":21,"code":31,"r":0,"w":1},{"id":22,"code":32,"r":0,"w":1},{"id":23,"code":33,"r":0,"w":1},{"id":24,"code":34,"r":0,"w":1},{"id":25,"code":35,"r":0,"w":1},{"id":26,"code":36,"r":0,"w":1},{"id":27,"code":37,"r":0,"w":1},{"id":28,"code":38,"r":0,"w":1},{"id":29,"code":39,"r":0,"w":1},{"id":30,"code":45,"r":0,"w":1},{"id":31,"code":46,"r":0,"w":1},{"id":103,"code":42,"r":0,"w":2},{"id":37,"code":43,"r":1,"w":1.5},{"id":38,"code":20,"r":1,"w":1},{"id":39,"code":26,"r":1,"w":1},{"id":40,"code":8,"r":1,"w":1},{"id":41,"code":21,"r":1,"w":1},{"id":42,"code":23,"r":1,"w":1},{"id":43,"code":28,"r":1,"w":1},{"id":44,"code":24,"r":1,"w":1},{"id":45,"code":12,"r":1,"w":1},{"id":46,"code":18,"r":1,"w":1},{"id":47,"code":19,"r":1,"w":1},{"id":48,"code":47,"r":1,"w":1},{"id":49,"code":48,"r":1,"w":1},{"id":67,"code":49,"r":1,"w":1.5},{"id":119,"code":76,"r":1,"w":1},{"id":55,"code":57,"r":2,"w":1.75},{"id":56,"code":4,"r":2,"w":1},{"id":57,"code":22,"r":2,"w":1},{"id":58,"code":7,"r":2,"w":1},{"id":59,"code":9,"r":2,"w":1},{"id":60,"code":10,"r":2,"w":1},{"id":61,"code":11,"r":2,"w":1},{"id":62,"code":13,"r":2,"w":1},{"id":63,"code":14,"r":2,"w":1},{"id":64,"code":15,"r":2,"w":1},{"id":65,"code":51,"r":2,"w":1},{"id":66,"code":52,"r":2,"w":1},{"id":85,"code":40,"r":2,"w":2.25},{"id":118,"code":75,"r":2,"w":1},{"id":73,"code":225,"r":3,"w":2.25},{"id":74,"code":29,"r":3,"w":1},{"id":75,"code":27,"r":3,"w":1},{"id":76,"code":6,"r":3,"w":1},{"id":77,"code":25,"r":3,"w":1},{"id":78,"code":5,"r":3,"w":1},{"id":79,"code":17,"r":3,"w":1},{"id":80,"code":16,"r":3,"w":1},{"id":81,"code":54,"r":3,"w":1},{"id":82,"code":55,"r":3,"w":1},{"id":83,"code":56,"r":3,"w":1},{"id":84,"code":229,"r":3,"w":1.75},{"id":101,"code":82,"r":3,"w":1},{"id":121,"code":78,"r":3,"w":1},{"id":91,"code":224,"r":4,"w":1.25},{"id":92,"code":227,"r":4,"w":1.25},{"id":93,"code":226,"r":4,"w":1.25},{"id":94,"code":44,"r":4,"w":6.25},{"id":95,"code":230,"r":4,"w":1.25},{"id":96,"code":175,"r":4,"w":1.25},{"id":99,"code":80,"r":4,"w":1},{"id":100,"code":81,"r":4,"w":1},{"id":102,"code":79,"r":4,"w":1}];
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const names={},groups={};
+function group(title,values){groups[title]=Object.keys(values).map(Number);Object.assign(names,values)}
+const seq=(first,list)=>Object.fromEntries(list.map((s,i)=>[first+i,s]));
+group('Навигация',{...seq(73,['Ins','Home','PgUp','Del','End','PgDn','→','←','↓','↑']),70:'PrtSc',71:'ScrLk',72:'Pause'});
+group('Буквы',seq(4,[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']));
+group('Цифры и знаки',{...seq(30,[...'1234567890']),45:'-',46:'=',47:'[',48:']',49:'\\',51:';',52:"'",53:String.fromCharCode(96),54:',',55:'.',56:'/'});
+group('Функции',seq(58,range(1,12).map(n=>'F'+n)));
+group('Системные',{...seq(40,['Enter','Esc','Bksp','Tab','Space']),57:'Caps',...seq(224,['LCtrl','Shift','LAlt','Win','RCtrl','RShift','RAlt','RWin'])});
+group('Медиа',seq(300,['Play','Stop','Prev','Next','Vol+','Vol−','Mute']));
+names[175]='Fn';
+const media=[205,183,182,181,233,234,226];
+let map={},selected=118,dev=null,busy=false;
+const original=Object.fromEntries(keys.map(k=>[k.id,k.code]));
+const editable=id=>Object.hasOwn(original,id)&&Number(id)!==96;
+const label=id=>names[original[id]];
+function btn(name,fn){let el=document.createElement('button');el.textContent=name;el.onclick=fn;return el}
+for(const name of Object.keys(groups))$('group').add(new Option(name,name));
+for(let r=0;r<5;r++){
+ let row=document.createElement('div');row.className='row';$('board').append(row);
+ for(const k of keys.filter(k=>k.r===r)){
+  if(k.id===99){let gap=document.createElement('div');gap.style.flex='.5';row.append(gap)}
+  let el=btn('',()=>selectKey(k.id));el.id='k'+k.id;el.style.setProperty('--w',k.w);el.disabled=k.id===96;row.append(el)
+ }
+ if(!r){let knob=document.createElement('button');knob.className='knob';knob.title='Проверить колесо';knob.setAttribute('aria-label',knob.title);knob.onclick=openDial;knob.innerHTML='<i></i>';row.append(knob)}
+}
+function draw(){
+ for(const {id,code} of keys){
+  const el=$('k'+id);el.title=label(id)+' → '+describe(map[id]??code);
+  el.className='key'+(code>=175||[40,41,42,43,57,76,75,78].includes(code)?' mod':'')+(map[id]?' changed':'')+((mode==='layout'||mode==='macros')&&selected===id?' sel':'');if(mode!=='layout'&&mode!=='macros')el.classList.remove('changed');displayKey(el,mode==='layout'||mode==='macros'?map[id]??code:code);el.disabled=id===96&&mode!=='lights';if(mode==='tester'&&seen.has(code))el.classList.add('seen');if(mode!=='layout'&&mode!=='macros')el.title=label(id);
+ }
+ $('selected').textContent=label(selected)+' → '+describe(map[selected]??original[selected]);
+ $('clear').disabled=!map[selected];
+ $('palette').replaceChildren(...groups[$('group').value].map(code=>{
+  const el=btn(names[code],()=>setCode(code));el.disabled=!!mask&&code>=224;
+  if(code===(map[selected]??original[selected]))el.className='active';return el
+ }));
+ $('changes').textContent=Object.entries(map).map(([id,c])=>label(id)+' → '+(sequence(c)?describeMacro(c):describe(c))).join('   ·   ')||'Исходная раскладка. Запись очистит переназначения основного слоя.';
+ $('apply').disabled=!dev?.opened||busy;
+ drawMod();paint(false);remember();$('back').hidden=mode!=='layout'||$('back').hidden;$('scan').hidden=mode!=='layout';$('origin').parentElement.hidden=mode==='lights';$('memory').classList.toggle('warn',mode!=='lights'&&(!storageOK||uncertain));showFn();
+}
+$('group').onchange=draw;$('clear').onclick=()=>{delete map[selected];draw()};
+$('test').onclick=()=>{selected=118;map[118]=74;$('group').value='Навигация';draw()};
+$('reset').onclick=()=>{map={};draw()};
+const mods=['Ctrl','Shift','Alt','Win'];
+let mask=0,mode='layout',dual=true,reading=null;
+function comboMask(n){return n>>8}
+function good(n){return !!sequence(n)||Number.isInteger(n)&&n>=0&&n<4096&&(Object.hasOwn(names,n)&&n!==175||n>=512&&(n&255)>=4&&(n&255)<224&&Object.hasOwn(names,n&255)&&((n>>8)-1)>=1&&((n>>8)-1)<=15)}
+function describe(n){return sequence(n)?'Макро':n<512?names[n]:[...mods.filter((_,i)=>((n>>8)-1)&1<<i),names[n&255]].join('+')}
+function setCode(code){
+ if(mask&&code>=224){info('Для сочетания выбери букву, цифру, знак, навигацию или F-клавишу.');return}
+ let n=mask?((mask+1)<<8)|code:code;
+ if(!good(n))return;
+ if(original[selected]===n)delete map[selected];else map[selected]=n;
+ mask=0;draw()
+}
+const ru={...Object.fromEntries([...'QWERTYUIOP[]ASDFGHJKL;\'ZXCVBNM,.'].map((l,i)=>[l,[...'ЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ'][i]]))};
+function displayKey(el,n){
+ const name=describe(n);el.textContent=name;el.classList.toggle('chord',n>=512);
+ if(dual&&Object.hasOwn(ru,name)){const sm=document.createElement('small');sm.textContent=ru[name];el.append(sm)}
+}
+// A tap sequence is stored inline at its physical key. No global input listeners.
+const macroKey=n=>Number.isInteger(n)&&(n>=4&&n<=56&&n!==50||n>=58&&n<=69||n>=73&&n<=82);
+function sequence(v){
+ if(typeof v==='string'&&/^timed:[0-9]{1,3}(?:,[0-9]{1,3}){1,23}:[0-9]{2,4}(?:,[0-9]{2,4}){0,22}$/.test(v)){
+ const [,a,b]=v.split(':'),notes=a.split(',').map(Number),gaps=b.split(',').map(Number);
+ return notes.every(macroKey)&&gaps.length===notes.length-1&&gaps.every(x=>x>=20&&x<=1000)?{notes,gaps,delay:100}:null
+ }
+ if(typeof v!=='string'||!/^tap:[1-9][0-9]{1,3}:[0-9]+(?:,[0-9]+){0,23}$/.test(v))return null;
+ const [,raw,s]=v.split(':'),delay=Number(raw),notes=s.split(',').map(Number);
+ if(delay<20||delay>1000||!notes.every(macroKey))return null;
+ return {delay,notes}
+}
+function describeMacro(v){const m=sequence(v);return m.notes.map(n=>names[n]).join(' › ')+' · '+(m.gaps?m.gaps.join(' / '):m.delay)+' мс'}
+let timings=null,sessionNotes=[],sessionGaps=[],lastTap=0;
+function finishCapture(){
+ $('captureLive').hidden=true;$('finishRec').disabled=true;$('useRec').disabled=!sessionNotes.length;
+ $('recStatus').textContent=sessionNotes.length?'Остановлено · '+sessionNotes.length+' из 24':'Запись остановлена без нажатий'
+}
+function startCapture(){
+ sessionNotes=[];sessionGaps=[];lastTap=0;
+ $('recTrack').textContent='';$('recStatus').textContent='Запись · 0 из 24';
+ $('captureLive').hidden=false;$('finishRec').disabled=false;$('useRec').disabled=true;
+ $('captureLive').focus()
+}
+$('recordMacro').onclick=()=>{$('recBox').showModal();startCapture()};
+$('finishRec').onclick=finishCapture;$('restartRec').onclick=startCapture;
+$('discardRec').onclick=()=>$('recBox').close();
+$('recBox').onclose=()=>{sessionNotes=[];sessionGaps=[]};
+$('captureLive').onblur=()=>{if(!$('captureLive').hidden)finishCapture()};
+window.addEventListener('blur',()=>{if($('recBox').open)finishCapture()});
+$('captureLive').onkeydown=e=>{
+ if(!$('recBox').open||$('captureLive').hidden)return;
+ e.preventDefault();e.stopPropagation();
+ if(e.repeat)return;
+ if(e.code==='Escape'){finishCapture();return}
+ const n=byCode[e.code];
+ if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||!macroKey(n)){
+ $('recStatus').textContent='Пропущено · поддерживаются одиночные клавиши';return
+ }
+ const now=e.timeStamp;
+ if(sessionNotes.length)sessionGaps.push(Math.min(1000,Math.max(20,Math.round(now-lastTap)-30)));
+ lastTap=now;sessionNotes.push(n);
+ $('recStatus').textContent='Запись · '+sessionNotes.length+' из 24';
+ $('recTrack').textContent=sessionNotes.map((k,i)=>(i?' · '+sessionGaps[i-1]+' мс · ':'')+names[k]).join('');
+ if(sessionNotes.length===24)finishCapture()
+};
+$('useRec').onclick=()=>{
+ if(!sessionNotes.length||!$('captureLive').hidden)return;
+ notes=sessionNotes.slice();timings=sessionGaps.slice();$('recBox').close();panel()
+};
+let notes=[],macroTarget=null;
+function panel(){
+ $('macroTitle').textContent='Последовательность для '+label(selected);
+ $('track').replaceChildren(...notes.map((n,i)=>{const b=btn((i&&timings?timings[i-1]+' мс · ':'')+names[n]+' ×',()=>{if(timings)timings.splice(Math.max(0,i-1),1);notes.splice(i,1);panel()});b.title='Удалить шаг '+(i+1);return b}));
+ $('trackInfo').textContent=notes.length?notes.length+' из 24 · Нажми на шаг, чтобы удалить его.':'Добавь шаги кнопками ниже.';
+ $('bind').disabled=!notes.length;$('pop').disabled=!notes.length;
+ $('delayValue').textContent=timings?.length?'По записи · ползунок уравняет паузы':$('delay').value+' мс';
+ $('macroKeys').replaceChildren(...groups[$('macroGroup').value].filter(macroKey).map(n=>{const el=btn(names[n],()=>{if(notes.length<24){if(timings&&notes.length)timings.push(Number($('delay').value));notes.push(n);panel()}});el.disabled=notes.length>=24;return el}));
+ const entries=Object.entries(map).filter(([,n])=>sequence(n));
+ $('bound').replaceChildren(...entries.map(([key,n])=>btn(label(key)+' → '+describeMacro(n),()=>selectKey(+key))));
+ $('drop').disabled=!sequence(map[selected]);
+ $('macroState').textContent=entries.length?'Назначено в проекте — '+entries.length+' из 4':'В проекте пока нет макросов';
+}
+function editMacro(){
+ macroTarget=selected;const cur=sequence(map[selected]);timings=cur?.gaps?.slice()||null;notes=cur?.notes.slice()||[];$('delay').value=cur?.delay||100;panel()
+}
+for(const name of Object.keys(groups))if(groups[name].some(macroKey))$('macroGroup').add(new Option(name,name));
+$('macroGroup').value='Буквы';$('macroGroup').onchange=panel;$('delay').oninput=()=>{timings=null;panel()};
+$('pop').onclick=()=>{notes.pop();timings?.pop();panel()};
+$('bind').onclick=()=>{
+ if(!notes.length||selected!==macroTarget)return;
+ const item=timings?.length?'timed:'+notes.join(',')+':'+timings.join(','):'tap:'+$('delay').value+':'+notes.join(',');
+ const draft={...map,[selected]:item};
+ try{validate(draft)}catch{$('trackInfo').textContent='Допускается до 4 последовательностей по 24 шага.';return}
+ map=draft;draw();panel();$('trackInfo').textContent='Добавлено в проект. Чтобы записать, открой «Раскладка».';
+};
+$('drop').onclick=()=>{delete map[selected];draw();editMacro()};
+function macroData(project){
+ validate(project);
+ const list=Object.values(project).map(sequence).filter(Boolean);
+ if(!list.length)return null;
+ let pos=400;
+ const data=new Uint8Array(3584),view=new DataView(data.buffer);
+ for(let i=0;i<list.length;i++){
+  const {delay,notes,gaps}=list[i];view.setUint16(4*i,pos,true);
+  const items=[];
+  notes.forEach((n,j)=>{
+   if(j){const ms=gaps?.[j-1]??delay;items.push([ms&255,ms>>8,0,80])}
+   items.push([0,0,n,176],[30,0,0,80],[0,0,n,48])
+  });
+  view.setUint16(pos,items.length,true);pos+=8;
+  for(const a of items){data.set(a,pos);pos+=4}
+ }
+ const body=data.slice(0,(Math.ceil(pos/64)+1)*64);
+ body.set([170,85],body.length-2);return body
+}
+
+function drawMod(){
+ $('modButtons').replaceChildren(...mods.map((name,i)=>{const b=btn(name,()=>{mask^=1<<i;draw()});b.classList.toggle('on',!!(mask&1<<i));b.setAttribute('aria-pressed',String(!!(mask&1<<i)));return b}));
+ $('modHelp').textContent=mask?'Выбери основную клавишу ниже':'Для сочетания сначала выбери модификаторы';
+}
+function selectKey(id){
+ if(mode==='lights'){if(light.mode===128){light.pixels[id]=light.color;paint()}else if([2,3,13,14,15].includes(light.mode))triggerRGB(id);else info('Для раскраски отдельных клавиш выбери «Свой рисунок».');return}
+ if(!editable(id))return;selected=id;mask=0;draw();if(mode==='macros')editMacro();if(mode==='tester')readKey()
+}
+function switchTab(name){
+ mode=name;mask=0;$('macros').hidden=mode!=='macros';if(mode==='macros')editMacro();
+ for(const el of document.querySelectorAll('[data-tab]'))el.classList.toggle('on',el.dataset.tab===name);
+ for(const id of ['editBox','actions'])$(id).hidden=name!=='layout';
+ $('rgbBox').hidden=name!=='lights';$('testBox').hidden=name!=='tester';
+ $('board').className='board'+(name==='lights'?' rgb':name==='tester'?' testing':'');
+ $('maintext').textContent=name==='fn'?'Слой Fn · β. Выбери физическую клавишу и назначь действие для нажатия с Fn. Запись отдельная.':name==='macros'?'Выбери клавишу и добавь шаги. Для одиночного сочетания используй вкладку «Раскладка».':name==='layout'?'Выбери клавишу и назначь действие ниже. Оранжевым отмечены изменения. Схема берётся из проекта, а не с платы.':name==='lights'?'На схеме показан пример цвета. Реальный эффект воспроизводит сама клавиатура.':'Для проверки одной позиции щёлкни по ней на схеме. Чтобы проверить ввод, используй поле под клавиатурой.';
+ draw()
+}
+for(const el of document.querySelectorAll('[data-tab]'))el.onclick=()=>switchTab(el.dataset.tab);
+$('legends').onclick=()=>{dual=!dual;$('legends').textContent=dual?'EN + RU':'EN';draw()};
+const seen=new Set();
+function testClear(){seen.clear();$('tester').textContent='Нажми здесь и проверь клавишу';$('count').textContent='';draw()}
+$('wipe').onclick=testClear;
+$('tester').onkeydown=e=>{
+ if(e.code==='Escape'||e.code==='Tab'){$('tester').blur();return}
+ e.preventDefault();if(e.repeat)return;
+ const n=byCode[e.code];if(!Object.hasOwn(names,n))return;
+ seen.add(n);$('tester').textContent=describe(n)+'  ·  '+e.code;$('count').textContent='Получено разных кодов — '+seen.size;
+ for(const k of keys)if(k.code===n)$('k'+k.id).classList.add('seen','pressed')
+};
+$('tester').onkeyup=e=>{for(const k of keys)if(k.code===byCode[e.code])$('k'+k.id).classList.remove('pressed')};
+$('tester').onblur=()=>document.querySelectorAll('.pressed').forEach(el=>el.classList.remove('pressed'));
+function readKey(){
+ reading=null;$('readOK').disabled=true;$('readTitle').textContent='Позиция '+label(selected);$('captureBox').textContent='Ожидание нажатия';
+ $('reader').showModal();$('captureBox').focus()
+}
+$('take').onclick=readKey;$('readCancel').onclick=()=>$('reader').close();
+$('captureBox').onkeydown=e=>{
+ e.preventDefault();if(e.repeat)return;
+ const n=byCode[e.code];reading=good(n)?n:null;
+ if((e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)&&n<224)reading=null;
+ $('readOK').disabled=!reading;$('captureBox').textContent=reading?label(selected)+' → '+describe(n):'Код не распознан или получено сочетание'
+};
+$('readOK').onclick=()=>{if(reading){$('reader').close();mask=0;setCode(reading);switchTab('layout');info('На схеме обновлена одна позиция. Записи на плату не было.')}};
+const format='OpenGMK-REV01-v2';
+function validate(obj){
+ if(obj&&typeof obj==='object'&&Object.values(obj).filter(n=>sequence(n)).length>4)throw Error('Слишком много макросов');
+ if(!obj||typeof obj!=='object'||Array.isArray(obj))throw Error('Неверный профиль');
+ for(const [id,c] of Object.entries(obj))if(!editable(id)||!good(c))throw Error('Недопустимое назначение');
+}
+const packed=JSON.parse($('embedded').textContent);
+const storageKey=format+'|'+location.pathname+'|'+(packed?.id||'base');
+let saved=null,source='Исходная схема',touched=0,uncertain=false,prev='',storageOK=true;
+const stockFn={
+41:'Символ `',42:'Сброс всех настроек при удержании 3 с. Не проверяй удержанием!',
+20:'Bluetooth 1',26:'Bluetooth 2',8:'Bluetooth 3',21:'Сопряжение 2,4 ГГц при удержании',
+47:'RGB медленнее',48:'RGB быстрее',49:'Переключение режимов RGB',
+82:'Яркость RGB +',81:'Яркость RGB −',80:'Направление RGB',79:'Цвет RGB',
+29:'Подсветка FPS',27:'Подсветка LoL',6:'Офисная подсветка',225:'Начать или сохранить запись подсветки',
+12:['Print Screen','F13'],18:['Scroll Lock','F14'],19:['Pause','F15'],76:['Insert',''],75:'Home',78:'End',227:['Блокировка Win','']
+};
+['Яркость экрана −','Яркость экрана +','Обзор задач','Панель приложений','','','Предыдущий трек','Пуск / пауза','Следующий трек','Выключить звук','Громкость −','Громкость +'].forEach((v,i)=>stockFn[i<10?30+i:35+i]=['F'+(i+1),v]);
+function nativeFn(id,os=$('fnOS').selectedIndex){
+ const c=original[id],v=stockFn[c];
+ let action=Array.isArray(v)?v[os]:v||'';
+ if(c===33)action+=' · на части прошивок также сопряжение 2,4 ГГц';
+ if([20,26,8].includes(c))action+=' · выбор канала, удержание 3–5 с для сопряжения';
+ return action
+}
+function fnWarnings(){
+ return Object.keys(fnMap).filter(id=>stockFn[original[id]]).map(id=>'Fn + '+label(id)+' — '+(nativeFn(id)||nativeFn(id,0)+' (Win)')).join('\n')
+}
+$('fnOS').onchange=draw;
+const fnCodes=Object.keys(names).map(Number).filter(n=>n>=4&&n<=82||n>=300&&n<=306);
+function verifyFn(v={}){
+ validate(v);if(Object.values(v).some(n=>!fnCodes.includes(n)))throw Error('Недопустимый код Fn');return {...v}
+}
+let fnMap=verifyFn(packed?.fnMap),fnEdited=false;
+try{const raw=localStorage.getItem(storageKey+'|fn');if(raw!==null){fnMap=verifyFn(JSON.parse(raw));fnEdited=true}}catch{info('Не удалось восстановить слой Fn')}
+function saveFn(){
+ fnEdited=true;
+ try{localStorage.setItem(storageKey+'|fn',JSON.stringify(fnMap))}catch{info('Скачай HTML для сохранения Fn.')}
+}
+function showFn(){
+ $('fnBox').hidden=mode!=='fn';
+ if(mode!=='fn')return;
+ $('origin').parentElement.hidden=true;
+ for(const {id} of keys){
+ const k=$('k'+id);
+ if(fnMap[id]){displayKey(k,fnMap[id]);k.classList.add('changed');k.title='Fn + '+label(id)+' → '+describe(fnMap[id])}
+ const native=nativeFn(id);
+ if(native){k.classList.add('nativeFn');k.title='Fn + '+label(id)+' · '+native+(fnMap[id]?' · В проекте — '+describe(fnMap[id]):'')}
+ if(id===selected)k.classList.add('sel')
+ }
+ $('fnStock').textContent='По инструкции · '+(nativeFn(selected)||'Действие не указано')+(fnMap[selected]&&nativeFn(selected)?'\nВозможен конфликт с назначением в проекте.':'');
+ $('fnTitle').textContent='Fn + '+label(selected)+' → '+(fnMap[selected]?describe(fnMap[selected]):'Штатное действие');
+ $('fnClear').disabled=!fnMap[selected];
+ $('fnWrite').disabled=busy||!dev?.opened||(!fnEdited&&!Object.keys(fnMap).length);
+ $('fnChoices').replaceChildren(...fnCodes.map(n=>{
+ const b=btn(names[n],()=>{fnMap[selected]=n;saveFn();draw()});if(n===fnMap[selected])b.classList.add('primary');return b
+ }));
+ $('fnList').textContent=Object.entries(fnMap).map(([id,n])=>'Fn + '+label(id)+' → '+describe(n)).join('  ·  ')||'Пустая таблица. При записи все пользовательские назначения Fn будут сняты.'
+}
+$('fnClear').onclick=()=>{delete fnMap[selected];saveFn();draw()};
+$('fnWrite').onclick=()=>{
+ const warnings=fnWarnings();$('fnExtra').hidden=!warnings;$('fnAware').checked=false;$('fnRisk').textContent=warnings?'Возможные конфликты\n'+warnings+'\n':'';
+ $('fnSummary').textContent=$('fnList').textContent;$('fnAccept').checked=false;$('fnYes').disabled=true;$('fnDialog').showModal()
+};
+$('fnCancel').onclick=()=>$('fnDialog').close();
+$('fnAware').onchange=$('fnAccept').onchange=()=>$('fnYes').disabled=!$('fnAccept').checked||!!fnWarnings()&&!$('fnAware').checked;
+$('fnYes').onclick=async()=>{
+ if(busy||mode!=='fn'||!dev?.opened||!$('fnDialog').open||!$('fnAccept').checked||fnWarnings()&&!$('fnAware').checked)return;
+ busy=true;$('fnDialog').close();document.querySelector('main').inert=true;
+ try{info('Запись Fn. Не отключай кабель.');log('Слой Fn');await transmit(dev,verifyFn(fnMap),39);info('Команды Fn подтверждены. Проверь действие на клавиатуре.')}
+ catch(e){log(e.message);info('Запись прервана. Состояние Fn неизвестно. Проверь журнал USB.')}
+ finally{await release();busy=false;document.querySelector('main').inert=false;draw()}
+};
+const serial=m=>JSON.stringify(m);
+const effects=['Выключено','Статичный свет','Вспышка при нажатии','Гашение при нажатии','Мерцание','Снегопад','Многоцветный','Дыхание','Спектр','От центра','Прокрутка','Волна','Вращение','Взрыв','Запуск','Рябь','Поток','Пульсация','Наклон','Челнок'];
+const effectEN=['LED Off','Static','SingleOn','SingleOff','Glittering','Falling','Colourful','Breath','Spectrum','Outward','Scrolling','Rolling','Rotating','Explode','Launch','Ripples','Flowing','Pulsating','Tilt','Shuttle'];
+effects[128]='Свой рисунок';effectEN[128]='Custom Lighting';
+for(const index of [...range(1,19),128,0])$('effects').add(new Option(effects[index]+' · '+effectEN[index],index));
+const defaultLight=()=>({mode:1,color:'#65ebbd',bright:15,speed:10,dir:0,multi:false,pixels:{}});
+const validColor=v=>typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v);
+function checkedLight(x){
+ if(!x||!Number.isInteger(x.mode)||!Object.hasOwn(effects,x.mode)||!validColor(x.color)||!Number.isInteger(x.bright)||x.bright<1||x.bright>16||!Number.isInteger(x.speed)||x.speed<1||x.speed>16||![0,1,2].includes(x.dir)||typeof x.multi!=='boolean'||!x.pixels||typeof x.pixels!=='object'||Array.isArray(x.pixels))throw Error('Ошибка профиля RGB');
+ for(const [id,color] of Object.entries(x.pixels))if(!Object.hasOwn(original,id)||!validColor(color))throw Error('Неверные данные RGB');
+ const {mode,color,bright,speed,dir,multi,pixels}=x;return {mode,color,bright,speed,dir,multi,pixels:{...pixels}}
+}
+let light=defaultLight(),litStorage=true;
+try{const local=localStorage.getItem(storageKey+'|rgb');if(local)light=checkedLight(JSON.parse(local));else if(packed?.light)light=checkedLight(packed.light)}catch{litStorage=false;if(packed?.light)light=checkedLight(packed.light)}
+let tickRGB,phaseRGB=0,previousRGB=-1,pausedRGB=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hitsRGB=new Map();
+function previewRGB(){
+ clearInterval(tickRGB);
+ const m=light.mode;
+ if(mode!=='lights')return;
+ if(previousRGB!==m){phaseRGB=.18;previousRGB=m;hitsRGB.clear()}
+ const animate=m>=2&&m<=19;
+ $('pauseRGB').hidden=!animate;
+ $('pauseRGB').textContent=pausedRGB?'▶ Запустить':'Ⅱ Пауза';
+ $('previewNote').textContent='Пример эффекта на схеме. На плате оттенки и движение могут отличаться.'+([2,3,13,14,15].includes(m)?' Нажимай на клавиши схемы для проверки.':'');
+ if(!animate)return;
+ const board=$('board').getBoundingClientRect();
+ const points=keys.map(({id,r},i)=>{
+ const el=$('k'+id),b=el.getBoundingClientRect();
+ return {el,id,i,x:(b.left+b.width/2-board.left)/board.width,y:r/4}
+ });
+ const frac=n=>n-Math.floor(n),wave=n=>.5+.5*Math.cos(n*2*Math.PI),peak=n=>Math.exp(-n*n),random=n=>frac(Math.sin(n*17.27)*4587);
+ function frame(){
+ if(document.hidden)return;
+ const t=phaseRGB,p=frac(t),cycle=Math.floor(t),reverse=light.dir===2;
+ const sources=hitsRGB.size?[...hitsRGB.values()]:[{...points[(cycle*17+33)%points.length],time:cycle}];
+ for(const {el,id,i,x,y} of points){
+ let a=1,h=x*.72+y*.22-t,seed=random(i+1),u=reverse?1-x:x,d=Math.hypot(x-.5,(y-.5)*.34);
+ switch(m){
+ case 2:case 3:case 13:case 14:case 15:
+ a=0;
+ for(const src of sources){
+ const age=t-src.time,r=Math.hypot(x-src.x,(y-src.y)*.34);
+ if(age>=1)continue;
+ const v=m<=3?Number(id===src.id)*(1-age)**2:m===13?peak(r/(.045+age*.48))*(1-age):m===14?peak((y-src.y)*7)*peak((Math.abs(x-src.x)-age)*9):peak((r-age*.8)*18)*(1-age);
+ if(v>a){a=v;h=src.i*.117+r}
+ }
+ if(m===3)a=1-a;
+ break;
+ case 4:a=wave(seed+t*(1+seed))**5;h=seed;break;
+ case 5:a=(1-frac(t+random(Math.round(x*15))-y*.52))**5;h=x;break;
+ case 6:h=seed+.26*Math.sin(t*4+seed*6);break;
+ case 7:a=wave(t);h=x*.7;break;
+ case 8:h=t;break;
+ case 9:a=wave(Math.abs(x-.5)*2-t)**2;h=Math.abs(x-.5)-t;break;
+ case 10:a=wave(u-t)**4;h=u-t;break;
+ case 11:h=u*1.3-t;a=.15+.85*wave(h*2);break;
+ case 12:h=Math.atan2((y-.5)*.34,x-.5)/(2*Math.PI)-t;a=.1+.9*wave(h)**2;break;
+ case 16:h=u*1.8+y*.32-t;a=frac(h)**2;break;
+ case 17:a=wave(d*4-t)**3;h=d*2-t;break;
+ case 18:h=u+y*.4-t;a=wave(h)**3;break;
+ case 19:a=peak((x-wave(p))*7);h=y*.35+t;break;
+ }
+ const col=light.multi||m===6||m===8?'hsl('+Math.round(frac(h)*360)+' 100% 58%)':light.color;
+ el.style.setProperty('--lit','color-mix(in srgb,'+col+' '+Math.round(a*light.bright*6.25)+'%,black)');
+ }
+ }
+ frame();
+ if(!pausedRGB)tickRGB=setInterval(()=>{if(!document.hidden){phaseRGB+=(light.speed+2)/640;frame()}},45)
+}
+$('pauseRGB').onclick=()=>{pausedRGB=!pausedRGB;previewRGB()};
+function triggerRGB(id){
+ if(![2,3,13,14,15].includes(light.mode))return;
+ const b=$('k'+id).getBoundingClientRect(),board=$('board').getBoundingClientRect(),i=keys.findIndex(k=>k.id===id);
+ hitsRGB.set(id,{id,i,x:(b.left+b.width/2-board.left)/board.width,y:keys[i].r/4,time:phaseRGB});
+ previewRGB()
+}
+function paint(save=true){
+ const m=light.mode,custom=m===128,off=m===0,auto=[6,8].includes(m);
+ if(save)try{localStorage.setItem(storageKey+'|rgb',JSON.stringify(light));litStorage=true}catch{litStorage=false}
+ $('lightState').hidden=mode!=='lights';$('lightState').textContent='Локальный проект RGB · '+effects[m];$('effects').value=m;$('bright').value=light.bright;$('speed').value=light.speed;$('color').value=light.color;$('hex').textContent=light.color.toUpperCase();
+ $('br').textContent=light.bright;$('sp').textContent=light.speed;$('direction').value=light.dir;
+ $('multi').classList.toggle('on',light.multi||auto);$('multi').disabled=custom||off||auto;
+ $('direction').disabled=![10,11,16,18].includes(m);
+ $('color').disabled=off||auto;$('speed').disabled=off||custom||m===1;$('bright').disabled=off||custom;
+ $('fill').hidden=$('dark').hidden=!custom;$('lightWrite').disabled=busy||!dev?.opened;
+ $('paintHint').textContent=(custom?'Выбери цвет и нажимай на клавиши. Неокрашенные позиции погашены. «Залить все» заменит весь рисунок.':off?'Светодиоды будут выключены.':auto?'В этом режиме цвета выбирает клавиатура.':'Для однотонного эффекта выбери цвет. Доступность настроек зависит от режима.')+(!litStorage?' Браузер не сохраняет проект, скачай его вручную.':'');
+ if(mode!=='lights'){clearInterval(tickRGB);return}
+ keys.forEach(({id},i)=>{
+ const lit=custom?light.pixels[id]||'#000000':off?'#000000':light.multi||auto?'hsl('+((i*23)%360)+' 90% 60%)':light.color;
+ $('k'+id).style.setProperty('--lit','color-mix(in srgb,'+lit+' '+(custom?100:Math.round(light.bright/16*100))+'%,black)')
+ })
+ previewRGB()
+}
+$('effects').onchange=e=>{light.mode=Number(e.target.value);paint()};
+$('multi').onclick=()=>{light.multi=!light.multi;paint()};
+$('direction').onchange=e=>{light.dir=Number(e.target.value);paint()};
+for(let k of ['bright','speed'])$(k).oninput=e=>{light[k]=Number(e.target.value);paint()};
+function ink(color){light.color=color;light.multi=false;paint()}
+$('color').oninput=e=>ink(e.target.value);$('dark').onclick=()=>ink('#000000');
+for(const c of ['#ff4b55','#ff8e32','#ffda44','#6ffc8a','#39ebee','#5293ff','#a681ff','#ff6bc4','#ffffff','#000000']){
+ const btnColor=btn('',()=>ink(c));btnColor.title=c;btnColor.setAttribute('aria-label',c);btnColor.style.background=c;$('colors').append(btnColor)
+}
+$('fill').onclick=()=>{light.pixels=Object.fromEntries(keys.map(k=>[k.id,light.color]));paint()};
+const rgb=color=>[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+function lightPackets(input){
+ const x=checkedLight(input),custom=x.mode===128;
+ const parts=[];
+ if(custom){
+  const block=new Uint8Array(576);
+  for(const k of keys)block.set([k.id,...rgb(x.pixels[k.id]||'#000000')],k.id*4);
+  block.set([170,85],574);parts.push([35,block]);
+ }
+ const param=new Uint8Array(64);
+ param[0]=x.mode;param.set(rgb(x.color),1);param[8]=Number(!custom&&x.mode!==0&&x.multi&&![6,8].includes(x.mode));
+ param[9]=custom?15:x.bright;param[10]=custom?15:x.speed;
+ param[11]=[10,11,16,18].includes(x.mode)?x.dir:0;param[14]=170;param[15]=85;parts.push([19,param]);return parts
+}
+$('lightWrite').onclick=()=>{
+ if(!dev?.opened||busy||mode!=='lights')return;
+ $('lightSummary').textContent=effects[light.mode]+(light.mode===128?' · Будут записаны цвета всей клавиатуры.':'')+' Раскладка останется без изменений.';
+ $('lightConfirm').showModal()
+}
+$('lightNo').onclick=()=>$('lightConfirm').close();
+$('lightYes').onclick=async()=>{
+ if(!dev?.opened||!$('lightConfirm').open||busy||mode!=='lights')return;
+ $('lightConfirm').close();busy=true;document.querySelector('main').inert=true;
+ info('Запись подсветки. Не отключай кабель.');log('Подсветка · '+effects[light.mode]);
+ try{
+  for(const [id,body] of lightPackets(light)){await transmit(dev,null,id,body);await sleep(60)}
+  info('Команды RGB подтверждены. Проверь эффект на клавиатуре.')
+ }catch(e){log(e.message);info('Запись RGB остановлена. Проверь состояние подсветки и журнал USB.')}
+ finally{await release();busy=false;document.querySelector('main').inert=false;draw()}
+};
+
+function restore(){
+ if(packed){validate(packed.map);map={...packed.map};source='Профиль из HTML'}
+ try{
+  const raw=localStorage.getItem(storageKey);
+  if(raw){
+   const v=JSON.parse(raw);validate(v.draft);
+   if(v.saved){validate(v.saved.map);if(!Number.isFinite(v.saved.time))throw Error()}
+   map={...v.draft};saved=v.saved||null;touched=v.touched||0;uncertain=!!v.uncertain;
+   source='Проект из браузера';
+  }
+ }catch{storageOK=false}
+ prev=serial(map);
+}
+function remember(force=false){
+ const current=serial(map),changed=current!==prev;
+ if(changed||force){
+  prev=current;touched=Date.now();source='Проект в браузере';
+  try{
+   localStorage.setItem(storageKey,JSON.stringify({draft:map,saved,touched,uncertain}));storageOK=true
+  }catch{storageOK=false}
+ }
+ const same=saved&&serial(saved.map)===current;
+ const when=t=>new Date(t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+ $('origin').textContent=same?'Последняя подтверждённая запись · '+when(saved.time):source+(touched?' · '+when(touched):'');
+ $('back').hidden=!saved||!!same;
+ $('memory').classList.toggle('warn',!storageOK||uncertain);
+ $('detail').textContent=!storageOK?'Хранилище недоступно. Скачай HTML с раскладкой.':uncertain?'Запись не подтверждена. Проверь клавиши.':same?'Локальная копия. Изменения с другого ПК здесь не видны.':saved?'Есть изменения относительно последней записи.':touched?'Схема сохранена локально. Записи в устройство не было.':'Уже менял стрелки? Восстанови их нажатием каждой клавиши.';
+}
+restore();
+$('back').onclick=()=>{if(saved&&window.confirm('Заменить проект последней подтверждённой копией из этого браузера?')){map={...saved.map};draw();info('Восстановлена только схема.')}};
+$('portable').onclick=()=>{
+ validate(map);
+ const payload=JSON.stringify({id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),map,light,fnMap,profiles:library}).replaceAll('<','\\u003c');
+ const marker='<script id="embedded" type="application/json">';
+ const at=template.indexOf(marker)+marker.length;
+ const html=template.slice(0,at)+payload+template.slice(template.indexOf('<',at));
+ const link=document.createElement('a');link.download='GMK67-'+new Date().toISOString().slice(0,19).replace(/:/g,'-')+'.html';
+ link.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),4000);
+};
+const arrows=[99,101,100,102],directions=['левую ←','верхнюю ↑','нижнюю ↓','правую →'];
+const byCode={};
+function codes(start,items){items.forEach((v,i)=>{if(v)byCode[v]=start+i})}
+codes(4,[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c=>'Key'+c));
+codes(30,[...'1234567890'].map(c=>'Digit'+c));
+codes(40,'Enter Escape Backspace Tab Space Minus Equal BracketLeft BracketRight Backslash _ Semicolon Quote Backquote Comma Period Slash CapsLock'.split(' '));
+codes(58,range(1,12).map(n=>'F'+n));
+codes(70,'PrintScreen ScrollLock Pause Insert Home PageUp Delete End PageDown ArrowRight ArrowLeft ArrowDown ArrowUp'.split(' '));
+codes(224,'ControlLeft ShiftLeft AltLeft MetaLeft ControlRight ShiftRight AltRight MetaRight'.split(' '));
+codes(300,'MediaPlayPause MediaStop MediaTrackPrevious MediaTrackNext AudioVolumeUp AudioVolumeDown AudioVolumeMute'.split(' '));
+let captures=[];
+function step(){
+ const done=captures.length===4;$('adopt').disabled=!done;
+ $('pad').textContent=done?'Проверь результат':(captures.length+1)+' / 4 · Нажми '+directions[captures.length];
+ $('preview').textContent=captures.map((n,i)=>label(arrows[i])+' → '+names[n]).join('    ·    ');
+ $('guide').textContent=done?'Нажми «На схему», чтобы запомнить назначения в браузере.':'Если клавиша перехватывается системой, закрой проверку и назначь её на схеме вручную.';
+}
+function begin(){captures=[];step();$('pad').focus()}
+$('scan').onclick=()=>{$('arrows').showModal();begin()};
+$('again').onclick=begin;$('stop').onclick=()=>$('arrows').close();
+$('pad').onkeydown=e=>{
+ if(captures.length===4)return;
+ if(e.code==='Tab'&&(e.ctrlKey||e.shiftKey))return;
+ e.preventDefault();e.stopPropagation();if(e.repeat)return;
+ const n=byCode[e.code];if(!Object.hasOwn(names,n)){$('guide').textContent='Код не распознан. Повтори или закрой проверку.';return}
+ captures.push(n);step();
+};
+$('adopt').onclick=()=>{
+ if(captures.length!==4)return;
+ captures.forEach((n,i)=>{const id=arrows[i];if(original[id]===n)delete map[id];else map[id]=n});
+ $('arrows').close();selected=118;remember(true);switchTab('layout');info('На схеме обновлены только стрелки. Перезаписывать клавиатуру не требуется.');
+};
+$('save').onclick=()=>{
+ const a=document.createElement('a');a.download='GMK67-profile.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({format,map,light,fnMap},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{
+ const f=e.target.files[0];if(!f)return;if(f.size>10000)throw Error();
+ const v=JSON.parse(await f.text());if(![format,'GMK67-REV01-base-v1'].includes(v.format))throw Error();validate(v.map);const layer=verifyFn(v.fnMap);if(v.light){light=checkedLight(v.light);paint()}fnMap=layer;saveFn();map={...v.map};mask=0;draw();if(mode==='macros')editMacro();info('Профиль открыт в редакторе. Устройство не изменено.')
+}catch{info('Нужен JSON, сохранённый в этом редакторе.')}finally{e.target.value=''}};
+draw();
+const log=s=>{$('log').textContent+=s+'\n'};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function match(d){return d.vendorId===0x05ac&&d.productId===0x024f&&d.productName?.trim().toUpperCase()==='USB DEVICE'&&d.collections.some(c=>c.usagePage===1&&c.usage===6&&c.featureReports.some(r=>r.reportId===0&&r.items.reduce((s,i)=>s+i.reportSize*i.reportCount,0)===512))}
+function connection(){
+ $('usb').classList.toggle('online',!!dev);$('connect').textContent=dev?'Отключить':'Подключить USB';$('usb').textContent=dev?'USB DEVICE · 05AC:024F':'Без подключения';draw()
+}
+async function release(){let d=dev;dev=null;if(d?.opened)try{await d.close()}catch{}connection()}
+if(!navigator.hid){info('WebHID недоступен. Открой файл в Chrome или Edge на ПК.');$('connect').disabled=true}
+else navigator.hid.addEventListener('disconnect',e=>{if(e.device===dev){dev=null;$('confirm').close();$('lightConfirm').close();connection();info('Соединение прервано. Проверь клавиатуру.')}});
+let pending=false;async function connect(auto=false){
+ if(busy||pending||auto&&dev)return;
+ if(dev){await release();info('Соединение закрыто.');return}
+ pending=true;$('connect').disabled=true;
+ try{
+ const list=auto?await navigator.hid.getDevices():await navigator.hid.requestDevice({filters:[{vendorId:0x05ac,productId:0x024f}]});
+ if(auto&&!list.some(match))return;if(!list.length){info('Устройство не выбрано.');return}
+ const found=list.filter(match);if(found.length!==1)throw Error('Не найден единственный подходящий интерфейс USB DEVICE · 05AC:024F.');
+ dev=found[0];if(!dev.opened)await dev.open();let answer=await dev.receiveFeatureReport(0);
+ if(answer.byteLength!==64)throw Error('Неожиданный размер ответа');
+ log('GET_FEATURE · 64 байта');info('Канал USB открыт. В редакторе показан локальный проект.');connection();
+ }catch(e){await release();info('Подключение не удалось. '+e.message);log(e.message)}finally{pending=false;$('connect').disabled=false}
+};
+$('connect').onclick=()=>connect();if(navigator.hid?.getDevices){navigator.hid.addEventListener('connect',e=>{if(match(e.device)&&!busy&&!dev)connect(true)});connect(true)}
+function encode(project,isFn=false){
+ validate(project);const buf=new Uint8Array(576);let slot=0;
+ for(const [id,n] of Object.entries(project)){
+  if(!isFn&&n===original[id])continue;
+  if(sequence(n)){buf.set([6,slot++,0,0],4*Number(id));continue}
+  const bytes=n>=512?[2,(n>>8)-1,n&255,0]:n>=300?[3,media[n-300],0,0]:n>=224?[2,1<<(n-224),0,0]:[2,0,n,0];
+  buf.set(bytes,4*Number(id))
+ }
+ buf.set([170,85],574);return buf
+}
+async function transmit(d,project,section=17,buffer=null){
+ if(!d.opened||!match(d))throw Error('Проверь подключение GMK67');
+ const body=section===39?encode(verifyFn(project),true):section===17?encode(project):buffer;if(![17,19,35,21,39].includes(section)||(section===21?body.length%64||body.length>3584||body.length<64:body.length!==(section===19?64:576)))throw Error('Неверный пакет');
+ async function command(id){
+  const block=new Uint8Array(64);block[0]=4;block[1]=id;if(id===section)block[8]=body.length/64;
+  const tag='04 '+id.toString(16).padStart(2,'0');log('Команда '+tag);
+  await d.sendFeatureReport(0,block);await sleep(20);
+  let reply=await d.receiveFeatureReport(0);
+  if(reply.byteLength!==64||reply.getUint8(3)!==1)throw Error('Нет подтверждения '+tag+' · статус '+(reply.byteLength===64?reply.getUint8(3):'неизвестен'));
+  log('Подтверждено '+tag);
+ }
+ await command(section===21?25:24);await command(section);if(section===21)await sleep(30);
+ for(let i=0;i<body.length/64;i++){
+  await d.sendFeatureReport(0,body.slice(i*64,i*64+64));log('Блок '+(i+1)+' / '+(body.length/64));await sleep(10)
+ }
+ if(section===21)await sleep(30);await command(2);if(section!==21)await command(240)
+}
+$('apply').onclick=()=>{if(!dev?.opened||busy||mode!=='layout')return;$('accept').checked=false;$('write').disabled=true;$('summary').textContent=(macroData(map)?'Внимание! Библиотека макросов устройства также будет заменена. Проверь каждую последовательность.\n':'')+$('changes').textContent;$('confirm').showModal()};
+$('cancel').onclick=()=>$('confirm').close();
+$('accept').onchange=()=>$('write').disabled=!$('accept').checked;
+window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
+$('write').onclick=async()=>{
+ if(busy||!dev?.opened||!$('confirm').open||!$('accept').checked)return;
+ busy=true;$('confirm').close();document.querySelector('main').inert=true;
+ info('Идёт запись. Не отключай кабель и не закрывай страницу.');log('Основная раскладка');
+ const writing={...map};uncertain=true;remember(true);
+ try{const macros=macroData(writing);if(macros){log('Библиотека макросов');await transmit(dev,null,21,macros);await sleep(60)}await transmit(dev,writing);saved={map:writing,time:Date.now()};uncertain=false;remember(true);info('Команды подтверждены. Проверь назначение сейчас и после переподключения кабеля.')}
+ catch(e){info('Запись остановлена. Состояние раскладки неизвестно. Не повторяй запись автоматически. Проверь журнал USB и при необходимости верни профиль через штатную программу.');log(e.message)}
+ finally{await release();busy=false;document.querySelector('main').inert=false;draw()}
+};
+function resetDial(){for(const id of ['volDown','volUp','volMute'])$(id).textContent='0'}
+function openDial(){resetDial();$('dial').showModal();$('dialClose').focus()}
+$('checkDial').onclick=openDial;
+$('dialReset').onclick=resetDial;
+$('dialClose').onclick=()=>$('dial').close();
+$('dial').onkeydown=e=>{
+ if(e.repeat||!$('dial').open)return;
+ for(const key of [e.code,e.key]){
+ const action=/^(?:Audio)?Volume(Down|Up|Mute)$/.exec(key);
+ if(action){const out=$('vol'+action[1]);out.textContent=String(Number(out.textContent)+1);break}
+ }
+};
+let library=[],undoProject=null;
+const shelfKey=storageKey+'|profiles';
+function checkProfile(p){
+ validate(p.map);
+ if(typeof p.name!=='string'||!p.name.trim()||p.name.length>32)throw Error();
+ return {name:p.name,fnMap:verifyFn(p.fnMap),map:structuredClone(p.map),light:checkedLight(p.light)}
+}
+try{
+ library=(packed?.profiles||[]).map(checkProfile);
+ const local=localStorage.getItem(shelfKey);
+ if(local)library=JSON.parse(local).map(checkProfile)
+}catch{$('pstatus').textContent='Не все профили удалось загрузить.'}
+function snapshot(name){return checkProfile({name,map,light,fnMap})}
+function loadProject(p){fnMap=verifyFn(p.fnMap);saveFn();
+ map=structuredClone(p.map);light=checkedLight(p.light);mask=0;switchTab('layout');paint();draw();info('Обновлён локальный проект. Клавиатура не изменена.')
+}
+function saveShelf(){
+ try{localStorage.setItem(shelfKey,JSON.stringify(library));$('pstatus').textContent='Сохранено в браузере.'}
+ catch{$('pstatus').textContent='Хранилище недоступно. Скачай HTML для сохранения.'}
+ renderShelf()
+}
+function renderShelf(){
+ $('pundo').disabled=!undoProject;$('plist').replaceChildren();
+ for(const [i,p] of library.entries()){
+ const row=document.createElement('div'),title=document.createElement('b');
+ row.className='bar';row.style.cssText='padding:10px 0;border-top:1px solid #8885';title.textContent=p.name;title.style.overflowWrap='anywhere';row.append(title);
+ function action(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;row.append(b)}
+ action('Открыть',()=>{undoProject=snapshot('Назад');$('library').close();loadProject(p)});
+ action('Обновить',()=>{if(window.confirm('Заменить профиль «'+p.name+'» текущим проектом?')){library[i]=snapshot(p.name);saveShelf()}});
+ action('Удалить',()=>{if(window.confirm('Удалить профиль «'+p.name+'»?')){library.splice(i,1);saveShelf()}});
+ $('plist').append(row)
+ }
+}
+$('profiles').onclick=()=>{renderShelf();$('library').showModal()};
+$('pclose').onclick=()=>$('library').close();
+$('pundo').onclick=()=>{const p=undoProject;undoProject=null;$('library').close();loadProject(p)};
+$('padd').onclick=()=>{
+ const name=$('pname').value.trim();
+ if(!name||library.some(p=>p.name===name)){$('pstatus').textContent='Введи новое уникальное название.';return}
+ library.push(snapshot(name));$('pname').value='';saveShelf()
+};
+const walkKeys=keys.filter(k=>editable(k.id));
+let walkStep=0,proposed={},candidate=null;
+function walkShow(){
+ const k=walkKeys[walkStep],changes=Object.entries(proposed);
+ candidate=null;$('wnext').disabled=true;$('wprev').disabled=!walkStep;$('wskip').disabled=!k;
+ $('position').textContent=k?(walkStep+1)+' / '+walkKeys.length+' · Ряд '+(k.r+1)+' · '+label(k.id):'Сверка завершена';
+ $('observed').textContent=k?'В проекте — '+describe(map[k.id]??k.code)+' · Жду нажатия':'Проверь список изменений';
+ $('diff').textContent=changes.map(([id,n])=>label(id)+'    '+describe(map[id]??original[id])+' → '+describe(n)).join('\n')||'Изменений нет';
+ $('wapply').disabled=!changes.length;$('observed').focus()
+}
+$('walkStart').onclick=()=>{walkStep=0;proposed={};$('walk').showModal();walkShow()};
+$('walk').onkeydown=e=>{
+ if(e.key==='Tab')return;
+ e.preventDefault();if(e.repeat||!walkKeys[walkStep])return;
+ const n=byCode[e.code];
+ candidate=good(n)&&(!(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)||n>=224&&n<=231)?n:null;
+ $('wnext').disabled=candidate===null;
+ $('observed').textContent=candidate===null?'Не распознано. Повтори или пропусти.':'Получено — '+describe(n)
+};
+$('wprev').onclick=()=>{walkStep--;walkShow()};
+$('wskip').onclick=()=>{delete proposed[walkKeys[walkStep++].id];walkShow()};
+$('wnext').onclick=()=>{
+ const {id,code}=walkKeys[walkStep++];
+ if(candidate!==(map[id]??code))proposed[id]=candidate;else delete proposed[id];walkShow()
+};
+$('wcancel').onclick=()=>$('walk').close();
+$('wapply').onclick=()=>{
+ undoProject=snapshot('Назад');
+ for(const [id,n] of Object.entries(proposed))if(n===original[id])delete map[id];else map[id]=n;
+ $('walk').close();switchTab('layout');draw();info('Сверка перенесена в проект. Для отмены открой «Профили». Записи на плату не было.')
+};
+</script></html>
