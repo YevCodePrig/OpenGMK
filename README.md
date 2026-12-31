@@ -2,6 +2,8 @@
 
 **[Открыть конфигуратор →](https://yevcodeprig.github.io/OpenGMK/)** · [Скачать автономную версию](https://github.com/YevCodePrig/OpenGMK/archive/refs/heads/main.zip) · [Сообщить об ошибке](https://github.com/YevCodePrig/OpenGMK/issues)
 
+[История изменений](CHANGELOG.md) · [План разработки](TODO.md)
+
 Русскоязычный редактор раскладки, макросов и RGB для **GMK67 REV 01**. Работает в настольном Chrome и Edge через WebHID со штатной прошивкой. Для просмотра и создания профилей клавиатуру подключать необязательно.
 
 ![Схема клавиатуры и настройка назначений в OpenGMK](preview.png)
