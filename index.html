@@ -42,7 +42,7 @@ input[type=color]{height:38px;width:62px;background:none;border:0;cursor:pointer
 #actions{padding-top:10px}#maintext{font-size:15px}#lightNote{color:#ffda90}
 #status{margin-top:0}#theme{white-space:nowrap}dialog::backdrop{background:#000b}
 @media(max-width:760px){.lightgrid{grid-template-columns:1fr}.bar{gap:8px}#memory{gap:14px}nav button{padding:8px}.key small{font-size:9px}#board{min-width:820px}.brand{font-size:21px}}
-.key.nativeFn{position:relative}.key.nativeFn:after{content:'';position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;background:#76e3ef;box-shadow:0 0 0 1px #162531}.key.nativeFn.changed:after{background:#ff8259}#fnStock,#fnRisk{white-space:pre-line;color:#76e3ef}#fnRisk{color:#ffa383}</style><main><header><div class="brand"><span>◆</span> OpenGMK &nbsp; <small>GMK67 / REV 01 · 0.11 β</small></div><div class="bar"><span id="usb" class="tag">Без подключения</span><button id="connect">Подключить USB</button></div></header>
+.key.nativeFn{position:relative}.key.nativeFn:after{content:'';position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;background:#76e3ef;box-shadow:0 0 0 1px #162531}.key.nativeFn.changed:after{background:#ff8259}#fnStock,#fnRisk{white-space:pre-line;color:#76e3ef}#fnRisk{color:#ffa383}#board .key.swapTarget{outline:3px solid #a6f2c6;outline-offset:2px}#board .key[draggable=true]{cursor:grab}#board .key[draggable=true]:active{cursor:grabbing}</style><main><header><div class="brand"><span>◆</span> OpenGMK &nbsp; <small>GMK67 / REV 01 · 0.12 β</small></div><div class="bar"><span id="usb" class="tag">Без подключения</span><button id="connect">Подключить USB</button></div></header>
 <div class="bar"><nav><button data-tab="layout" class="on">Раскладка</button><button data-tab="fn">Fn</button><button data-tab="lights">Подсветка</button><button data-tab="macros">Макросы</button><button data-tab="tester">Тестер</button></nav><div class="bar"><button id="legends" title="Обозначения на схеме">EN + RU</button><button id="load">Открыть профиль</button><input id="file" type="file" accept=".json" hidden><button id="save">Скачать JSON</button></div></div>
 <div class="bar" id="memory"><span id="lightState" hidden></span><div><span id="origin"></span><span id="detail"></span></div><div class="bar"><button id="back" hidden>К последней записи</button><button id="profiles">Профили</button><button id="checkDial">Проверить колесо</button><button id="scan">Проверить стрелки</button><button id="portable" title="Скачать редактор со встроенным проектом">HTML с раскладкой ↓</button></div></div>
 <p id="maintext" class="hint">Выбери клавишу и назначь действие ниже. Изменения выделены оранжевым. USB-подключение само по себе не считывает раскладку.</p>
@@ -94,7 +94,7 @@ input[type=color]{height:38px;width:62px;background:none;border:0;cursor:pointer
 <div class="bar"><button id="wprev">Назад</button><button id="wskip">Пропустить</button><button class="primary" id="wnext">Принять</button></div>
 <pre id="diff" style="white-space:pre-wrap;max-height:20vh;overflow:auto"></pre>
 <div class="bar"><button id="wcancel">Отмена</button><button id="wapply">На схему</button></div></dialog><dialog id="reader"><h2 id="readTitle"></h2><p>Нажми физическую клавишу один раз без Fn. Если браузер распознает её действие, можно перенести его на схему.</p><div tabindex="0" id="captureBox">Ожидание нажатия</div><p class="hint">Сочетания и макросы задавай вручную. Для системных клавиш результат зависит от ОС.</p><div class="bar"><button id="readCancel">Отмена</button><button id="readOK" class="primary" disabled>На схему</button></div></dialog>
-<dialog id="lightConfirm"><h2>Изменить подсветку GMK67?</h2><p id="lightSummary"></p><p>Текущая настройка освещения будет заменена. Обратного чтения нет. Используй только с GM068-RGB-BT+2.4G-HFD REV 01. Не отключай кабель до завершения.</p><div class="bar"><button id="lightNo">Отмена</button><button class="primary" id="lightYes">Записать подсветку</button></div></dialog><section id="editBox"><div class="bar"><h2 id="selected"></h2><div class="bar"><select id="group" aria-label="Группа клавиш"></select><button id="clear">Вернуть исходную</button></div></div><div id="mods"><div class="bar left" id="modButtons"></div><small id="modHelp"></small></div><div id="palette" class="palette"></div></section>
+<dialog id="lightConfirm"><h2>Изменить подсветку GMK67?</h2><p id="lightSummary"></p><p>Текущая настройка освещения будет заменена. Обратного чтения нет. Используй только с GM068-RGB-BT+2.4G-HFD REV 01. Не отключай кабель до завершения.</p><div class="bar"><button id="lightNo">Отмена</button><button class="primary" id="lightYes">Записать подсветку</button></div></dialog><section id="editBox"><div class="bar" style="margin-bottom:12px"><small>Перетащи клавишу на другую для обмена. История действует на основной слой проекта.</small><div class="bar"><button id="undoKey" title="Ctrl+Z">↶ Отменить</button><button id="redoKey" title="Ctrl+Shift+Z">↷ Повторить</button></div></div><div class="bar"><h2 id="selected"></h2><div class="bar"><select id="group" aria-label="Группа клавиш"></select><button id="clear">Вернуть исходную</button></div></div><div id="mods"><div class="bar left" id="modButtons"></div><small id="modHelp"></small></div><div id="palette" class="palette"></div></section>
 <section id="actions"><div class="bar"><h2>Профиль для записи</h2><div class="bar"><button id="test">Пример · PgUp → Home</button><button id="reset">Очистить проект</button><button class="primary" id="apply" disabled>Записать в GMK67…</button></div></div>
 <p id="changes"></p><div class="notice">Экспериментальная запись заменяет весь основной слой. Сохрани свои назначения в фирменной программе до первого теста. JSON содержит только проект этой страницы.</div>
 </section><section><p id="status" role="status">Для подключения закрой фирменную программу, подключи GMK67 кабелем и выбери USB DEVICE в Chrome или Edge.</p>
@@ -140,7 +140,7 @@ for(let r=0;r<5;r++){
 }
 function draw(){
  for(const {id,code} of keys){
-  const el=$('k'+id);el.title=label(id)+' → '+describe(map[id]??code);
+  const el=$('k'+id);el.draggable=mode==='layout'&&editable(id);el.title=label(id)+' → '+describe(map[id]??code);
   el.className='key'+(code>=175||[40,41,42,43,57,76,75,78].includes(code)?' mod':'')+(map[id]?' changed':'')+((mode==='layout'||mode==='macros')&&selected===id?' sel':'');if(mode!=='layout'&&mode!=='macros')el.classList.remove('changed');displayKey(el,mode==='layout'||mode==='macros'?map[id]??code:code);el.disabled=id===96&&mode!=='lights';if(mode==='tester'&&seen.has(code))el.classList.add('seen');if(mode!=='layout'&&mode!=='macros')el.title=label(id);
  }
  $('selected').textContent=label(selected)+' → '+describe(map[selected]??original[selected]);
@@ -534,7 +534,54 @@ function restore(){
  }catch{storageOK=false}
  prev=serial(map);
 }
+const edits=[],future=[];
+let baseline=null,dragFrom=null;
+function noteEdit(){
+ const now=serial(map);
+ if(baseline!==null&&baseline!==now){
+  edits.push(baseline);if(edits.length>50)edits.shift();future.length=0
+ }
+ baseline=now;$('undoKey').disabled=!edits.length;$('redoKey').disabled=!future.length
+}
+function timeTravel(redo){
+ const from=redo?future:edits,to=redo?edits:future;
+ if(!from.length||busy||mode!=='layout'||document.querySelector('dialog[open]'))return;
+ to.push(serial(map));baseline=from.pop();map=JSON.parse(baseline);mask=0;draw();
+ info('Обновлён основной слой проекта. На клавиатуре ничего не изменилось.')
+}
+$('undoKey').onclick=()=>timeTravel(false);
+$('redoKey').onclick=()=>timeTravel(true);
+document.addEventListener('keydown',e=>{
+ if(mode!=='layout'||busy||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable]')||e.altKey||!(e.ctrlKey||e.metaKey)||!['KeyZ','KeyY'].includes(e.code))return;
+ e.preventDefault();timeTravel(e.shiftKey||e.code==='KeyY')
+});
+function endSwap(){
+ dragFrom=null;
+ document.querySelectorAll('.swapTarget').forEach(k=>k.classList.remove('swapTarget'))
+}
+for(const {id} of keys){
+ if(!editable(id))continue;
+ const el=$('k'+id);
+ el.ondragstart=e=>{
+  if(mode!=='layout'||busy){e.preventDefault();return}
+  dragFrom=id;e.dataTransfer.setData('text/plain',label(id));e.dataTransfer.effectAllowed='move'
+ };
+ el.ondragover=e=>{
+  if(dragFrom===null||dragFrom===id||mode!=='layout'||busy)return;
+  e.preventDefault();e.dataTransfer.dropEffect='move';el.classList.add('swapTarget')
+ };
+ el.ondragleave=()=>el.classList.remove('swapTarget');
+ el.ondragend=endSwap;
+ el.ondrop=e=>{
+  e.preventDefault();const src=dragFrom;endSwap();
+  if(src===null||src===id||mode!=='layout'||busy)return;
+  const a=map[src]??original[src],b=map[id]??original[id];
+  for(const [pos,n] of [[id,a],[src,b]])if(n===original[pos])delete map[pos];else map[pos]=n;
+  selected=id;mask=0;draw();info('Обмен в проекте · '+label(src)+' ↔ '+label(id)+' · Ctrl+Z для отмены')
+ }
+}
 function remember(force=false){
+ noteEdit();
  const current=serial(map),changed=current!==prev;
  if(changed||force){
   prev=current;touched=Date.now();source='Проект в браузере';
