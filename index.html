@@ -42,7 +42,7 @@ input[type=color]{height:38px;width:62px;background:none;border:0;cursor:pointer
 #actions{padding-top:10px}#maintext{font-size:15px}#lightNote{color:#ffda90}
 #status{margin-top:0}#theme{white-space:nowrap}dialog::backdrop{background:#000b}
 @media(max-width:760px){.lightgrid{grid-template-columns:1fr}.bar{gap:8px}#memory{gap:14px}nav button{padding:8px}.key small{font-size:9px}#board{min-width:820px}.brand{font-size:21px}}
-.key.nativeFn{position:relative}.key.nativeFn:after{content:'';position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;background:#76e3ef;box-shadow:0 0 0 1px #162531}.key.nativeFn.changed:after{background:#ff8259}#fnStock,#fnRisk{white-space:pre-line;color:#76e3ef}#fnRisk{color:#ffa383}#board .key.swapTarget{outline:3px solid #a6f2c6;outline-offset:2px}#board .key[draggable=true]{cursor:grab}#board .key[draggable=true]:active{cursor:grabbing}</style><main><header><div class="brand"><span>◆</span> OpenGMK &nbsp; <small>GMK67 / REV 01 · 0.12 β</small></div><div class="bar"><span id="usb" class="tag">Без подключения</span><button id="connect">Подключить USB</button></div></header>
+.key.nativeFn{position:relative}.key.nativeFn:after{content:'';position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;background:#76e3ef;box-shadow:0 0 0 1px #162531}.key.nativeFn.changed:after{background:#ff8259}#fnStock,#fnRisk{white-space:pre-line;color:#76e3ef}#fnRisk{color:#ffa383}#board .key.swapTarget{outline:3px solid #a6f2c6;outline-offset:2px}#board .key[draggable=true]{cursor:grab}#board .key[draggable=true]:active{cursor:grabbing}</style><main><header><div class="brand"><span>◆</span> OpenGMK &nbsp; <small>GMK67 / REV 01 · 0.13 β</small></div><div class="bar"><span id="usb" class="tag">Без подключения</span><button id="connect">Подключить USB</button></div></header>
 <div class="bar"><nav><button data-tab="layout" class="on">Раскладка</button><button data-tab="fn">Fn</button><button data-tab="lights">Подсветка</button><button data-tab="macros">Макросы</button><button data-tab="tester">Тестер</button></nav><div class="bar"><button id="legends" title="Обозначения на схеме">EN + RU</button><button id="load">Открыть профиль</button><input id="file" type="file" accept=".json" hidden><button id="save">Скачать JSON</button></div></div>
 <div class="bar" id="memory"><span id="lightState" hidden></span><div><span id="origin"></span><span id="detail"></span></div><div class="bar"><button id="back" hidden>К последней записи</button><button id="profiles">Профили</button><button id="checkDial">Проверить колесо</button><button id="scan">Проверить стрелки</button><button id="portable" title="Скачать редактор со встроенным проектом">HTML с раскладкой ↓</button></div></div>
 <p id="maintext" class="hint">Выбери клавишу и назначь действие ниже. Изменения выделены оранжевым. USB-подключение само по себе не считывает раскладку.</p>
@@ -87,7 +87,7 @@ input[type=color]{height:38px;width:62px;background:none;border:0;cursor:pointer
 <dialog id="library"><h2>Профили</h2><p>Профиль хранит раскладку, слой Fn, назначенные макросы и RGB. Открытие заменяет проект в редакторе. Запись на клавиатуру выполняется отдельно.</p>
 <div class="bar"><input id="pname" maxlength="32" placeholder="Например, Работа" aria-label="Название профиля" style="padding:10px;border-radius:8px"><button class="primary" id="padd">Сохранить копию</button></div>
 <p id="pstatus" role="status"></p><div id="plist" style="max-height:38vh;overflow:auto"></div>
-<p class="hint">Для переноса всех профилей на другой компьютер скачай «HTML с раскладкой».</p>
+<p class="hint">Копия JSON включает текущий проект и сохранённые профили. При импорте добавляются только новые настройки. Текущий проект останется открытым.</p><div class="bar"><button id="backupAll">Скачать библиотеку</button><button id="loadAll">Импорт библиотеки</button><input id="libraryFile" type="file" accept=".json" hidden></div><div id="importPlan" hidden><p id="importNames" style="max-height:12vh;overflow:auto;overflow-wrap:anywhere"></p><div class="bar"><button id="cancelImport">Отмена</button><button id="acceptImport" class="primary">Добавить профили</button></div></div><p class="hint">Файл содержит макросы. Храни его в надёжном месте.</p>
 <div class="bar"><button id="pundo">Вернуть предыдущий проект</button><button id="pclose">Закрыть</button></div></dialog>
 <dialog id="walk"><h2>Сверка по нажатиям</h2><p>Нажми указанную физическую клавишу и подтверди результат мышью. Системные клавиши, сочетания и макросы лучше пропустить. Fn исключена.</p>
 <h2 id="position"></h2><p id="observed" tabindex="0" style="padding:16px;background:#16191f;color:#a6f2c6;border-radius:9px"></p>
@@ -698,7 +698,79 @@ async function transmit(d,project,section=17,buffer=null){
  }
  if(section===21)await sleep(30);await command(2);if(section!==21)await command(240)
 }
-$('apply').onclick=()=>{if(!dev?.opened||busy||mode!=='layout')return;$('accept').checked=false;$('write').disabled=true;$('summary').textContent=(macroData(map)?'Внимание! Библиотека макросов устройства также будет заменена. Проверь каждую последовательность.\n':'')+$('changes').textContent;$('confirm').showModal()};
+// Portable data only. Imports never activate a profile or send HID reports.
+const backupFormat='OpenGMK-REV01-library-v1';
+function makeBackup(){
+ return {format:backupFormat,current:snapshot('Текущий проект'),profiles:library.map(checkProfile)}
+}
+function planImport(raw){
+ if(raw?.format!==backupFormat||!Array.isArray(raw.profiles))throw Error();
+ const incoming=[...raw.profiles.map(checkProfile),checkProfile(raw.current)];
+ const merged=library.slice(),titles=new Set(library.map(p=>p.name));
+ const signature=p=>JSON.stringify([p.map,p.fnMap,p.light]);
+ const known=new Set(library.map(signature));
+ let renamed=0;
+ for(const p of incoming){
+  const sig=signature(p);
+  if(known.has(sig))continue;
+  const base=p.name.trim();let name=base;
+  if(titles.has(name)){
+   renamed++;
+   for(let i=2;titles.has(name);i++){
+    const suffix=' ('+i+')';
+    name=base.slice(0,32-suffix.length).trimEnd()+suffix
+   }
+  }
+  titles.add(name);known.add(sig);merged.push({...p,name})
+ }
+ return {merged,renamed}
+}
+$('backupAll').onclick=()=>{
+ const link=document.createElement('a');
+ link.download='OpenGMK-library-'+new Date().toISOString().slice(0,10)+'.json';
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(makeBackup(),null,2)],{type:'application/json'}));
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+};
+let pendingImport=null;
+function hideImport(){pendingImport=null;$('importPlan').hidden=true}
+$('library').addEventListener('close',hideImport);
+$('cancelImport').onclick=hideImport;
+$('loadAll').onclick=()=>{hideImport();$('libraryFile').click()};
+$('libraryFile').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ hideImport();
+ try{
+  const data=JSON.parse(await file.text());
+  if(!$('library').open)return;
+  const {merged,renamed}=planImport(data),added=merged.slice(library.length);
+  $('pstatus').textContent=added.length?'Новых профилей — '+added.length+'. Переименовано — '+renamed+'.':'Все настройки из файла уже есть в библиотеке.';
+  if(!added.length)return;
+  pendingImport=data;
+  $('importNames').textContent=added.map(p=>p.name).join(' · ');
+  $('importPlan').hidden=false
+ }catch{$('pstatus').textContent='Не удалось прочитать библиотеку. Проверь JSON. Для одного профиля используй «Открыть профиль».'}
+};
+$('acceptImport').onclick=()=>{
+ if(!pendingImport)return;
+ const {merged}=planImport(pendingImport);
+ try{localStorage.setItem(shelfKey,JSON.stringify(merged))}
+ catch{$('pstatus').textContent='Не удалось сохранить библиотеку. Проверь свободное место и доступ к хранилищу.';return}
+ const count=merged.length-library.length;
+ library=merged;hideImport();renderShelf();
+ $('pstatus').textContent='Добавлено профилей — '+count+'. Открой нужный профиль, чтобы применить его в редакторе.'
+};
+function compareMain(){
+ if(!saved||uncertain)return 'Нет надёжной локальной записи для сравнения. Проверь весь проект.';
+ const show=n=>sequence(n)?describeMacro(n):describe(n);
+ const rows=[];
+ for(const {id,code} of keys){
+  const before=saved.map[id]??code,after=map[id]??code;
+  if(before!==after)rows.push(label(id)+'   '+show(before)+' → '+show(after)+(map[id]===undefined?' (сброс)':''))
+ }
+ return 'Сравнение с записью в этом браузере от '+new Date(saved.time).toLocaleString('ru-RU')+'\n'+(rows.length?rows.join('\n'):'Различий нет. Состояние платы могло измениться.')
+}
+
+$('apply').onclick=()=>{if(!dev?.opened||busy||mode!=='layout')return;$('accept').checked=false;$('write').disabled=true;$('summary').textContent=(macroData(map)?'Внимание! Библиотека макросов устройства также будет заменена. Проверь каждую последовательность.\n':'')+compareMain()+'\n\nНазначения в проекте\n'+$('changes').textContent;$('confirm').showModal()};
 $('cancel').onclick=()=>$('confirm').close();
 $('accept').onchange=()=>$('write').disabled=!$('accept').checked;
 window.addEventListener('beforeunload',e=>{if(busy){e.preventDefault();e.returnValue=''}});
@@ -740,6 +812,7 @@ function loadProject(p){fnMap=verifyFn(p.fnMap);saveFn();
  map=structuredClone(p.map);light=checkedLight(p.light);mask=0;switchTab('layout');paint();draw();info('Обновлён локальный проект. Клавиатура не изменена.')
 }
 function saveShelf(){
+ hideImport();
  try{localStorage.setItem(shelfKey,JSON.stringify(library));$('pstatus').textContent='Сохранено в браузере.'}
  catch{$('pstatus').textContent='Хранилище недоступно. Скачай HTML для сохранения.'}
  renderShelf()
